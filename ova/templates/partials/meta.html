@@ -1,26 +1,28 @@
+{% load static wagtailcore_tags wagtailimages_tags %}
+
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="apple-mobile-web-app-title" content="Academy" />
 
-{% comment %} Adds Open Graph tags for better sharing courses {% endcomment %}
+{% comment %} Adds Open Graph title {% endcomment %}
 {% if course %}
-    {% load wagtailcore_tags wagtailimages_tags %}
     {% wagtail_site as current_site %}
     <meta property="og:title" content="{{ course.title }}{% if page and page.pk != course.pk %} - {{ page.seo_title|default:page.title }}{% endif %}{% if current_site.site_name %} - {{ current_site.site_name }}{% endif %}" />
+{% endif %}
 
-    {% with description=course.meta_description %}
-        {% if description %}
-            <meta name="description" content="{{ description }}" />
-            <meta property="og:description" content="{{ description }}" />
-        {% endif %}
-    {% endwith %}
+{% comment %} Adds Open Graph description {% endcomment %}
+{% firstof page.search_description course.meta_description as description %}
+{% if description %}
+    <meta name="description" content="{{ description }}" />
+    <meta property="og:description" content="{{ description }}" />
+{% endif %}
 
-    {% if course.image %}
-        {% image course.image max-1200x1200 as og_img %}
-        <meta property="og:image" content="{{ og_img.url }}" />
-        <meta property="og:image:width" content="{{ og_img.width }}" />
-        <meta property="og:image:height" content="{{ og_img.height }}" />
-    {% endif %}
-    
-{% elif page.search_description %}
-<meta name="description" content="{{ page.search_description }}" />
+{% comment %} Adds Open Graph thumb {% endcomment %}
+{% if course.image %}
+    {% image course.image max-1200x1200 as og_img %}
+    <meta property="og:image" content="{{ og_img.url }}" />
+    <meta property="og:image:width" content="{{ og_img.width }}" />
+    <meta property="og:image:height" content="{{ og_img.height }}" />
+{% else %}
+    <meta property="og:image" content="{% static 'media/favicons/og-image.png' %}" />
 {% endif %}
