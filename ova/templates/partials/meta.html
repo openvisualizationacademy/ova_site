@@ -1,4 +1,4 @@
-{% load static wagtailcore_tags wagtailimages_tags %}
+{% load static wagtailcore_tags wagtailimages_tags titles %}
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,7 +7,7 @@
 {% comment %} Adds Open Graph title {% endcomment %}
 {% if course %}
     {% wagtail_site as current_site %}
-    <meta property="og:title" content="{{ course.title }}{% if page and page.pk != course.pk %} - {{ page.seo_title|default:page.title }}{% endif %}{% if current_site.site_name %} - {{ current_site.site_name }}{% endif %}" />
+    <meta property="og:title" content="{% page_title course_first=True %}{% if current_site.site_name %} - {{ current_site.site_name }}{% endif %}" />
 {% endif %}
 
 {% comment %} Adds Open Graph description {% endcomment %}

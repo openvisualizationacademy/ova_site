@@ -1,7 +1,14 @@
+{% load wagtailcore_tags titles %}
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    {% include 'partials/title.html' %}
+    
+    {% wagtail_site as current_site %}
+    <title>
+      {% block head_title %}{% page_title %}{% endblock %}
+      {% if request.path != "/" %} - {{ current_site.site_name }}{% endif %}
+    </title>
+
     {% include 'partials/meta.html' %}
     {% include 'partials/styles.html' %}
     {% include 'partials/scripts.html' %}
