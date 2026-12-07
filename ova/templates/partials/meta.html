@@ -1,8 +1,26 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-{% comment %} <meta name="robots" content="noindex, nofollow" /> {% endcomment %}
+{% comment %} Adds Open Graph tags for better sharing courses {% endcomment %}
+{% if course %}
+    {% load wagtailcore_tags wagtailimages_tags %}
+    {% wagtail_site as current_site %}
+    <meta property="og:title" content="{{ course.title }}{% if page and page.pk != course.pk %} - {{ page.seo_title|default:page.title }}{% endif %}{% if current_site.site_name %} - {{ current_site.site_name }}{% endif %}" />
 
-{% if page.search_description %}
+    {% with description=course.meta_description %}
+        {% if description %}
+            <meta name="description" content="{{ description }}" />
+            <meta property="og:description" content="{{ description }}" />
+        {% endif %}
+    {% endwith %}
+
+    {% if course.image %}
+        {% image course.image max-1200x1200 as og_img %}
+        <meta property="og:image" content="{{ og_img.url }}" />
+        <meta property="og:image:width" content="{{ og_img.width }}" />
+        <meta property="og:image:height" content="{{ og_img.height }}" />
+    {% endif %}
+    
+{% elif page.search_description %}
 <meta name="description" content="{{ page.search_description }}" />
-{% endif %}    
+{% endif %}

@@ -4,6 +4,8 @@ from django.db import models
 from django.db.models import Prefetch
 from django.contrib.auth import get_user_model
 from django.shortcuts import redirect
+from django.utils.html import strip_tags
+from html import unescape
 from django.utils.text import slugify
 from django.utils import timezone
 from django.shortcuts import render
@@ -431,6 +433,18 @@ class CoursePage(Page):
 
         # No access
         return False
+
+    @property
+    def meta_description(self):
+        """Plain-text course description for meta/Open Graph tags."""
+        if self.search_description:
+            return self.search_description
+        if not self.content:
+            return ""
+        # Swap line breaks and block endings for spaces, so words don't merge
+        html = re.sub(r"<br\s*/?>|</(p|li|h\d|blockquote|pre|div)>", " ", str(self.content))
+        text = unescape(strip_tags(html))  # &amp; -> &, the template re-escapes it
+        return " ".join(text.split())  # collapse whitespace
 
     # Redirect to first segment of first chapter
     def serve(self, request):
